@@ -22,3 +22,22 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B clean verify
+
+  java8-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 8 runtime
+        id: java8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Set up JDK 17 build toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run JDK 8 compatible module tests on JDK 8 JVM
+        run: mvn -B -pl baifenkao-open-sdk,baifenkao-open-spring-boot2-starter test -Djvm="${{ steps.java8.outputs.path }}/bin/java"
