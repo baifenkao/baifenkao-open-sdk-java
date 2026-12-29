@@ -1,0 +1,1120 @@
+openapi: 3.0.3
+info:
+  title: 百分考开放平台 API
+  version: 1.0.0
+  description: |
+    企业服务端通过 HTTPS 发送 JSON 请求。应用 Token 确定企业范围。请求体上限为 1 MiB。
+    仅当 HTTP 状态为 200 且响应 code 为 OK 时，整个请求成功。业务失败也可能返回 HTTP 200。
+
+    更新时省略可修改字段表示保留原值，可空字段显式传 null 表示清空。部门上级和分页筛选的
+    null 具有专门语义，见对应字段。响应中的可空字段会保留键名。分页按内部资源 ID 升序返回。
+externalDocs:
+  description: 百分考开放平台文档
+  url: https://docs.baifenkao.com/open-platform/
+servers:
+  - url: https://api.baifenkao.com
+security:
+  - BearerAuth: []
+tags:
+  - name: 鉴权
+  - name: 单点登录
+  - name: 部门
+  - name: 学员
+paths:
+  /api/integration/v1/auth/token:
+    post:
+      operationId: issueAccessToken
+      tags: [鉴权]
+      summary: 获取应用 Token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessTokenRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AccessTokenEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/sso/code:
+    post:
+      operationId: issueLoginCode
+      tags: [单点登录]
+      summary: 签发一次性登录码
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginCodeRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/LoginCodeEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/departments/upsert:
+    post:
+      operationId: upsertDepartment
+      tags: [部门]
+      summary: 同步部门
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentUpsertRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DepartmentUpsertResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/departments/batch-upsert:
+    post:
+      operationId: batchUpsertDepartments
+      tags: [部门]
+      summary: 批量同步部门
+      description: 按输入顺序逐条处理，允许部分成功。外层 code 为 OK 时，逐条结果以 succeeded 和 failed 为准。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentBatchUpsertRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DepartmentBatchUpsertResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/departments/delete:
+    post:
+      operationId: deleteDepartment
+      tags: [部门]
+      summary: 删除部门
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentKeyRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DepartmentDeletedResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/departments/get:
+    post:
+      operationId: getDepartment
+      tags: [部门]
+      summary: 按外部 ID 查询部门详情
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentKeyRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DepartmentDetailResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/departments/list:
+    post:
+      operationId: listDepartments
+      tags: [部门]
+      summary: 分页查询已绑定部门
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentListRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DepartmentPageEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/upsert:
+    post:
+      operationId: upsertStudent
+      tags: [学员]
+      summary: 同步学员
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentUpsertRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentUpsertResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/batch-upsert:
+    post:
+      operationId: batchUpsertStudents
+      tags: [学员]
+      summary: 批量同步学员
+      description: 按输入顺序逐条处理，允许部分成功。外层 code 为 OK 时，逐条结果以 succeeded 和 failed 为准。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentBatchUpsertRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentBatchUpsertResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/delete:
+    post:
+      operationId: deleteStudent
+      tags: [学员]
+      summary: 删除学员
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentKeyRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentDeletedResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/batch-delete:
+    post:
+      operationId: batchDeleteStudents
+      tags: [学员]
+      summary: 批量删除学员
+      description: 按输入顺序逐条处理，允许部分成功。外层 code 为 OK 时，逐条结果以 succeeded 和 failed 为准。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentBatchDeleteRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentBatchDeleteResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/get:
+    post:
+      operationId: getStudent
+      tags: [学员]
+      summary: 按外部 ID 查询学员详情
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentKeyRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentDetailResultEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/integration/v1/users/list:
+    post:
+      operationId: listStudents
+      tags: [学员]
+      summary: 分页查询已绑定学员
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentListRequest'
+      responses:
+        '200':
+          description: 业务成功或业务失败。请检查响应中的 code。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StudentPageEnvelope'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: 通过 /api/integration/v1/auth/token 获取的应用 Token。
+  responses:
+    BadRequest:
+      description: 请求体超限、JSON 无法解析或请求协议错误。业务码为 INVALID_ARGUMENT。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: 应用凭证无效（INVALID_CREDENTIALS），或应用 Token 缺失、过期或失效（UNAUTHENTICATED）。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: 应用停用或企业不可用。业务码为 ACCESS_DENIED。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    TooManyRequests:
+      description: 达到请求频率限制。业务码为 RATE_LIMIT_EXCEEDED。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalError:
+      description: 服务端异常。业务码为 INTERNAL_ERROR。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    BusinessCode:
+      type: string
+      description: |
+        | 业务码 | 典型 HTTP 状态 | 含义 |
+        | --- | --- | --- |
+        | `OK` | 200 | 请求成功。批次成功时仍应检查每条结果。 |
+        | `INVALID_ARGUMENT` | 200 / 400 | 字段或业务入参不合法，或请求体超限、JSON 无法解析。 |
+        | `INVALID_CREDENTIALS` | 401 | 应用凭证无效。 |
+        | `UNAUTHENTICATED` | 401 | 应用 Token 缺失、过期或失效。 |
+        | `ACCESS_DENIED` | 403 | 应用停用或企业不可用。 |
+        | `RATE_LIMIT_EXCEEDED` | 429 | 达到请求频率限制。 |
+        | `DUPLICATE_EXTERNAL_ID_IN_BATCH` | 200（条目） | 同一批次中出现重复外部 ID。 |
+        | `USER_NOT_FOUND` | 200 | 未找到对应的正式学员。 |
+        | `USER_INACTIVE` | 200 | 学员已停用，无法签发 SSO 登录码。 |
+        | `USER_HAS_TAKING_EXAM` | 200 | 学员有进行中的考试答卷，暂不可删除。 |
+        | `USER_IN_USE` | 200 | 存在阻止删除学员的业务引用。 |
+        | `DEPARTMENT_NOT_FOUND` | 200 | 目标部门不存在或学员所属部门未绑定。 |
+        | `PARENT_DEPARTMENT_NOT_FOUND` | 200 | 指定的上级部门不存在或未绑定。 |
+        | `INVALID_DEPARTMENT_PARENT` | 200 | 移动到目标上级会形成循环。 |
+        | `DEPARTMENT_NOT_EMPTY` | 200 | 部门下仍有关联学员、管理员或子部门。 |
+        | `DEPARTMENT_IN_USE` | 200 | 部门仍被考试、规则等业务引用。 |
+        | `MOBILE_NUMBER_ALREADY_EXISTS` | 200 | 手机号已被当前企业内其他学员使用。 |
+        | `USER_PENDING_APPROVAL` | 200 | 学员正在审核。 |
+        | `CONCURRENT_MODIFICATION` | 200 | 同一外部 ID 并发首次写入冲突。 |
+        | `INTERNAL_ERROR` | 500 / 200（条目） | 服务端异常，可使用 traceId 排查。 |
+      enum:
+        - OK
+        - INVALID_ARGUMENT
+        - INVALID_CREDENTIALS
+        - UNAUTHENTICATED
+        - ACCESS_DENIED
+        - RATE_LIMIT_EXCEEDED
+        - DUPLICATE_EXTERNAL_ID_IN_BATCH
+        - USER_NOT_FOUND
+        - USER_INACTIVE
+        - USER_HAS_TAKING_EXAM
+        - USER_IN_USE
+        - DEPARTMENT_NOT_FOUND
+        - PARENT_DEPARTMENT_NOT_FOUND
+        - INVALID_DEPARTMENT_PARENT
+        - DEPARTMENT_NOT_EMPTY
+        - DEPARTMENT_IN_USE
+        - MOBILE_NUMBER_ALREADY_EXISTS
+        - USER_PENDING_APPROVAL
+        - CONCURRENT_MODIFICATION
+        - INTERNAL_ERROR
+    ApiEnvelope:
+      type: object
+      description: 统一响应信封。各操作的响应 Schema 提供 data 的具体类型。
+      required: [code, message, traceId]
+      properties:
+        code:
+          $ref: '#/components/schemas/BusinessCode'
+        message:
+          type: string
+          description: 结果说明。成功时为 ok。
+        traceId:
+          type: string
+          description: 请求追踪 ID。
+    ErrorEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              not:
+                enum: [OK]
+            data:
+              type: object
+              nullable: true
+              enum: [null]
+    ExternalId:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: 企业侧外部 ID，区分大小写，保留前导零，首尾不可含空白。
+    DirectoryWriteAction:
+      type: string
+      enum: [CREATED, UPDATED]
+    StudentStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, PENDING_APPROVAL]
+    AccessTokenRequest:
+      type: object
+      required: [appId, appSecret]
+      properties:
+        appId:
+          type: string
+          pattern: ^[0-9]{1,19}$
+          example: '1234567890123456789'
+        appSecret:
+          type: string
+          minLength: 1
+          maxLength: 64
+          format: password
+    AccessToken:
+      type: object
+      required: [accessToken, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int32
+          minimum: 1
+          description: 应用 Token 有效期，单位为秒。
+          example: 1800
+    LoginCodeRequest:
+      type: object
+      required: [externalUserId]
+      properties:
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+    LoginCode:
+      type: object
+      required: [code, expiresIn]
+      properties:
+        code:
+          type: string
+          description: 一次性登录码，首次兑换成功后失效。
+        expiresIn:
+          type: integer
+          format: int32
+          minimum: 1
+          description: 登录码有效期，单位为秒。
+          example: 300
+    DepartmentKeyRequest:
+      type: object
+      required: [externalDepartmentId]
+      properties:
+        externalDepartmentId:
+          $ref: '#/components/schemas/ExternalId'
+    DepartmentUpsertRequest:
+      type: object
+      description: 按外部 ID 创建或更新。更新时至少提供一个可修改字段。
+      required: [externalDepartmentId]
+      properties:
+        externalDepartmentId:
+          $ref: '#/components/schemas/ExternalId'
+        name:
+          type: string
+          description: 部门名称。创建时必填，去掉首尾空白后为 1–255 个字符。
+        parentExternalDepartmentId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          nullable: true
+          description: 上级部门外部 ID，首尾不可含空白。创建时省略或传 null 挂到企业根部门。更新时省略保留原上级，传 null 移至企业根部门。
+    DepartmentListRequest:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          default: 1
+        pageSize:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          default: 50
+        parentExternalDepartmentId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          nullable: true
+          description: 省略查询全部已绑定部门，传 null 查询一级部门，传外部 ID 查询该上级的直属子部门。外部 ID 首尾不可含空白。
+    StudentKeyRequest:
+      type: object
+      required: [externalUserId]
+      properties:
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+    StudentUpsertRequest:
+      type: object
+      description: 按外部 ID 创建或更新。更新时至少提供一个可修改字段。
+      required: [externalUserId]
+      properties:
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+        name:
+          type: string
+          description: 学员姓名。创建时必填，去掉首尾空白后为 1–100 个字符。
+        externalDepartmentId:
+          allOf:
+            - $ref: '#/components/schemas/ExternalId'
+          description: 主部门的外部 ID。创建时必填。
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE]
+          description: 创建时省略默认为 ACTIVE。更新时省略保留原状态。
+        mobileNumber:
+          type: string
+          pattern: ^1[3-9][0-9]{9}$
+          nullable: true
+          description: 企业内唯一的大陆手机号。显式 null 清空。
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          nullable: true
+          description: 显式 null 清空。
+        employeeNumber:
+          type: string
+          maxLength: 50
+          nullable: true
+          description: 保留前导零。显式 null 清空。
+    StudentListRequest:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          default: 1
+        pageSize:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          default: 50
+        externalDepartmentId:
+          allOf:
+            - $ref: '#/components/schemas/ExternalId'
+          description: 仅筛选直属学员。省略时不限定部门。
+        status:
+          $ref: '#/components/schemas/StudentStatus'
+    Department:
+      type: object
+      required: [departmentId, externalDepartmentId, name, parentDepartmentId, parentExternalDepartmentId, createdAt, updatedAt]
+      properties:
+        departmentId:
+          type: string
+        externalDepartmentId:
+          $ref: '#/components/schemas/ExternalId'
+        name:
+          type: string
+        parentDepartmentId:
+          type: string
+          nullable: true
+          description: 直属企业根部门时为 null。
+        parentExternalDepartmentId:
+          type: string
+          nullable: true
+          description: 直属企业根部门或上级部门未绑定外部 ID 时为 null。
+        createdAt:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$
+          description: 北京时间（UTC+8），格式为 yyyy-MM-dd HH:mm:ss。
+        updatedAt:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$
+          description: 北京时间（UTC+8），格式为 yyyy-MM-dd HH:mm:ss。
+    Student:
+      type: object
+      required: [userId, externalUserId, name, departmentId, externalDepartmentId, status, mobileNumber, email, employeeNumber,
+        createdAt, updatedAt]
+      properties:
+        userId:
+          type: string
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+        name:
+          type: string
+        departmentId:
+          type: string
+          nullable: true
+          description: 存量学员没有主部门时为 null。
+        externalDepartmentId:
+          type: string
+          nullable: true
+          description: 没有主部门或主部门未绑定外部 ID 时为 null。
+        status:
+          $ref: '#/components/schemas/StudentStatus'
+        mobileNumber:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        employeeNumber:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$
+          description: 北京时间（UTC+8），格式为 yyyy-MM-dd HH:mm:ss。
+        updatedAt:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$
+          description: 北京时间（UTC+8），格式为 yyyy-MM-dd HH:mm:ss。
+    DepartmentUpsertResult:
+      type: object
+      required: [action, department]
+      properties:
+        action:
+          $ref: '#/components/schemas/DirectoryWriteAction'
+        department:
+          $ref: '#/components/schemas/Department'
+    DepartmentDeletedResult:
+      type: object
+      required: [departmentId, externalDepartmentId]
+      properties:
+        departmentId:
+          type: string
+        externalDepartmentId:
+          $ref: '#/components/schemas/ExternalId'
+    DepartmentDetailResult:
+      type: object
+      required: [department]
+      properties:
+        department:
+          $ref: '#/components/schemas/Department'
+    StudentUpsertResult:
+      type: object
+      required: [action, user]
+      properties:
+        action:
+          $ref: '#/components/schemas/DirectoryWriteAction'
+        user:
+          $ref: '#/components/schemas/Student'
+    StudentDeletedResult:
+      type: object
+      required: [userId, externalUserId]
+      properties:
+        userId:
+          type: string
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+    StudentDetailResult:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/Student'
+    Page:
+      type: object
+      required: [totalCount, pageNumber, pageSize, totalPages]
+      properties:
+        totalCount:
+          type: integer
+          format: int64
+          minimum: 0
+        pageNumber:
+          type: integer
+          format: int64
+          minimum: 1
+        pageSize:
+          type: integer
+          format: int64
+          minimum: 1
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+    DepartmentPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Department'
+    StudentPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Student'
+    DepartmentUpsertedRow:
+      type: object
+      required: [index, action, externalDepartmentId, departmentId]
+      properties:
+        index:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 本次请求中条目的下标，从 0 开始。
+        action:
+          $ref: '#/components/schemas/DirectoryWriteAction'
+        externalDepartmentId:
+          $ref: '#/components/schemas/ExternalId'
+        departmentId:
+          type: string
+    StudentUpsertedRow:
+      type: object
+      required: [index, action, externalUserId, userId]
+      properties:
+        index:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 本次请求中条目的下标，从 0 开始。
+        action:
+          $ref: '#/components/schemas/DirectoryWriteAction'
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+        userId:
+          type: string
+    StudentDeletedRow:
+      type: object
+      required: [index, externalUserId, userId]
+      properties:
+        index:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 本次请求中条目的下标，从 0 开始。
+        externalUserId:
+          $ref: '#/components/schemas/ExternalId'
+        userId:
+          type: string
+    DepartmentFailure:
+      type: object
+      required: [index, externalDepartmentId, code, message]
+      properties:
+        index:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 本次请求中条目的下标，从 0 开始。
+        externalDepartmentId:
+          type: string
+          nullable: true
+          description: 无法读取该条目的外部 ID 时为 null。
+        code:
+          $ref: '#/components/schemas/BusinessCode'
+        message:
+          type: string
+    DepartmentBatchUpsertRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartmentUpsertRequest'
+          minItems: 1
+          maxItems: 100
+    DepartmentBatchUpsertResult:
+      type: object
+      required: [succeeded, failed]
+      properties:
+        succeeded:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartmentUpsertedRow'
+        failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartmentFailure'
+    StudentFailure:
+      type: object
+      required: [index, externalUserId, code, message]
+      properties:
+        index:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 本次请求中条目的下标，从 0 开始。
+        externalUserId:
+          type: string
+          nullable: true
+          description: 无法读取该条目的外部 ID 时为 null。
+        code:
+          $ref: '#/components/schemas/BusinessCode'
+        message:
+          type: string
+    StudentBatchUpsertRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentUpsertRequest'
+          minItems: 1
+          maxItems: 100
+    StudentBatchUpsertResult:
+      type: object
+      required: [succeeded, failed]
+      properties:
+        succeeded:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentUpsertedRow'
+        failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentFailure'
+    StudentBatchDeleteRequest:
+      type: object
+      required: [externalUserIds]
+      properties:
+        externalUserIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExternalId'
+          minItems: 1
+          maxItems: 100
+    StudentBatchDeleteResult:
+      type: object
+      required: [succeeded, failed]
+      properties:
+        succeeded:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentDeletedRow'
+        failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentFailure'
+    AccessTokenEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/AccessToken'
+    LoginCodeEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/LoginCode'
+    DepartmentUpsertResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/DepartmentUpsertResult'
+    DepartmentBatchUpsertResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/DepartmentBatchUpsertResult'
+    DepartmentDeletedResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/DepartmentDeletedResult'
+    DepartmentDetailResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/DepartmentDetailResult'
+    DepartmentPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/DepartmentPage'
+    StudentUpsertResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentUpsertResult'
+    StudentBatchUpsertResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentBatchUpsertResult'
+    StudentDeletedResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentDeletedResult'
+    StudentBatchDeleteResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentBatchDeleteResult'
+    StudentDetailResultEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentDetailResult'
+    StudentPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [code, data]
+          properties:
+            code:
+              type: string
+              enum: [OK]
+            data:
+              $ref: '#/components/schemas/StudentPage'

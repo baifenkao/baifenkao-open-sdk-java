@@ -1,0 +1,16 @@
+baifenkao:
+  open:
+    enabled: true
+    app-id: "${BAIFENKAO_OPEN_APP_ID:}"
+    app-secret: "${BAIFENKAO_OPEN_APP_SECRET:}"
+    base-url: https://api.baifenkao.com
+    connect-timeout-millis: 5000
+    read-timeout-millis: 15000
+    token-refresh-ahead-seconds: 120
+    max-rate-limit-retries: 0
+
+example:
+  baifenkao-sso:
+    # 登录重定向地址从百分考管理后台复制，须包含本企业的编号。
+    pc-redirect-url: "${BAIFENKAO_SSO_PC_REDIRECT_URL}"
+    h5-redirect-url: "${BAIFENKAO_SSO_H5_REDIRECT_URL}"

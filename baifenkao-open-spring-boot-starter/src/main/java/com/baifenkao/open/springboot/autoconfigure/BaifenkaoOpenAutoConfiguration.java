@@ -1,0 +1,51 @@
+package com.baifenkao.open.springboot.autoconfigure;
+
+import com.baifenkao.open.BaifenkaoOpenClient;
+import com.baifenkao.open.BaifenkaoOpenConfig;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.springframework.util.StringUtils;
+
+/** Registers the SDK client when application credentials are configured. */
+@AutoConfiguration
+@ConditionalOnProperty(prefix = "baifenkao.open", name = "enabled", havingValue = "true", matchIfMissing = true)
+@EnableConfigurationProperties(BaifenkaoOpenProperties.class)
+public class BaifenkaoOpenAutoConfiguration {
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnMissingBean(BaifenkaoOpenClient.class)
+    @Conditional(BaifenkaoOpenAutoConfiguration.ConfiguredCredentials.class)
+    public BaifenkaoOpenClient baifenkaoOpenClient(BaifenkaoOpenProperties properties) {
+        return new BaifenkaoOpenClient(BaifenkaoOpenConfig.builder()
+                .appId(properties.getAppId())
+                .appSecret(properties.getAppSecret())
+                .baseUrl(properties.getBaseUrl())
+                .connectTimeoutMillis(properties.getConnectTimeoutMillis())
+                .readTimeoutMillis(properties.getReadTimeoutMillis())
+                .tokenRefreshAheadSeconds(properties.getTokenRefreshAheadSeconds())
+                .maxRateLimitRetries(properties.getMaxRateLimitRetries())
+                .build());
+    }
+
+    static class ConfiguredCredentials extends SpringBootCondition {
+
+        @Override
+        public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
+            Binder binder = Binder.get(context.getEnvironment());
+            if (StringUtils.hasText(binder.bind("baifenkao.open.app-id", String.class).orElse(null))
+                    && StringUtils.hasText(binder.bind("baifenkao.open.app-secret", String.class).orElse(null))) {
+                return ConditionOutcome.match("Baifenkao Open Platform credentials are configured");
+            }
+            return ConditionOutcome.noMatch("Both baifenkao.open.app-id and baifenkao.open.app-secret are required");
+        }
+    }
+}
