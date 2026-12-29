@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -76,7 +77,8 @@ class OpenApiExecutionTest {
         assertEquals(TOKEN_PATH, request.getPath());
         assertEquals("POST", request.getMethod());
         assertEquals("application/json; charset=utf-8", request.getHeader("Content-Type"));
-        assertEquals("baifenkao-open-sdk-java", request.getHeader("User-Agent"));
+        assertEquals("baifenkao-open-sdk-java/dev (Java/" + System.getProperty("java.version") + ')',
+                request.getHeader("User-Agent"));
         assertNull(request.getHeader("Authorization"));
         JsonNode body = MAPPER.readTree(request.getBody().readUtf8());
         assertEquals(MAPPER.readTree("{\"appId\":\"123\",\"appSecret\":\"" + APP_SECRET + "\"}"), body);
@@ -187,6 +189,46 @@ class OpenApiExecutionTest {
     }
 
     @Test
+    void refreshesRejectedTokenThroughSuppliedProvider() throws Exception {
+        AccessToken rejectedToken = new AccessToken("shared-token", 3600);
+        AccessToken refreshedToken = new AccessToken("refreshed-token", 3600);
+        AccessTokenProvider provider = new AccessTokenProvider() {
+            private AccessToken current = rejectedToken;
+
+            @Override
+            public AccessToken getAccessToken() {
+                return current;
+            }
+
+            @Override
+            public void invalidate() {
+                throw new AssertionError("Expected token-specific invalidation");
+            }
+
+            @Override
+            public void invalidate(AccessToken token) {
+                assertSame(rejectedToken, token);
+                current = refreshedToken;
+            }
+        };
+        server.enqueue(response(401, ErrorCode.UNAUTHENTICATED, "expired", "null"));
+        server.enqueue(response(200, ErrorCode.OK, "ok", "{}"));
+
+        BaifenkaoOpenConfig config = config(0);
+        try (BaifenkaoOpenClient client = new BaifenkaoOpenClient(config, new OkHttpTransport(config), provider)) {
+            assertNotNull(client.departments().get("department-1"));
+        }
+
+        assertEquals(2, server.getRequestCount());
+        RecordedRequest original = takeRequest();
+        RecordedRequest retry = takeRequest();
+        assertEquals("/api/integration/v1/departments/get", original.getPath());
+        assertEquals(original.getPath(), retry.getPath());
+        assertEquals("Bearer shared-token", original.getHeader("Authorization"));
+        assertEquals("Bearer refreshed-token", retry.getHeader("Authorization"));
+    }
+
+    @Test
     void retriesRateLimitResponsesWithBackoffAndKeepsToken() throws Exception {
         enqueueToken("cached-token", 3600);
         server.enqueue(response(429, ErrorCode.RATE_LIMIT_EXCEEDED, "limited", "null"));
@@ -233,9 +275,24 @@ class OpenApiExecutionTest {
             assertEquals(ErrorCode.INVALID_CREDENTIALS, failure.getCode());
             assertEquals(message, failure.getMessage());
             assertEquals("trace-123", failure.getTraceId());
+            assertEquals(BaifenkaoApiException.class.getName()
+                    + "{httpStatus=200, code=INVALID_CREDENTIALS, traceId=trace-123}", failure.toString());
             for (String sensitive : message.split(" ")) {
                 assertFalse(failure.toString().contains(sensitive));
             }
+        }
+    }
+
+    @Test
+    void preservesTransportIOExceptionAsCause() {
+        IOException timeout = new SocketTimeoutException("read timed out");
+        try (BaifenkaoOpenClient client = new BaifenkaoOpenClient(config(0), request -> {
+            throw timeout;
+        })) {
+            BaifenkaoTransportException failure = assertThrows(BaifenkaoTransportException.class,
+                    client.auth()::issueAccessToken);
+            assertEquals("Open Platform HTTP I/O failure", failure.getMessage());
+            assertSame(timeout, failure.getCause());
         }
     }
 
@@ -247,6 +304,19 @@ class OpenApiExecutionTest {
             BaifenkaoTransportException failure = assertThrows(BaifenkaoTransportException.class,
                     client.auth()::issueAccessToken);
             assertFalse(failure.getMessage().contains(APP_SECRET));
+            assertNull(failure.getCause());
+        }
+    }
+
+    @Test
+    void rejectsInvalidResponseDataWithoutExposingParserInput() {
+        server.enqueue(response(200, ErrorCode.OK, "ok",
+                "{\"accessToken\":\"token-one\",\"expiresIn\":\"" + APP_SECRET + "\"}"));
+
+        try (BaifenkaoOpenClient client = new BaifenkaoOpenClient(config(0))) {
+            BaifenkaoTransportException failure = assertThrows(BaifenkaoTransportException.class,
+                    client.auth()::issueAccessToken);
+            assertEquals("Invalid Open Platform response data", failure.getMessage());
             assertNull(failure.getCause());
         }
     }

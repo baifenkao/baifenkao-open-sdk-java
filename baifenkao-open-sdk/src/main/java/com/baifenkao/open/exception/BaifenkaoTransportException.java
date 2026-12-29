@@ -7,4 +7,8 @@ public final class BaifenkaoTransportException extends BaifenkaoException {
     public BaifenkaoTransportException(String message) {
         super(message);
     }
+
+    public BaifenkaoTransportException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

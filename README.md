@@ -1,5 +1,9 @@
 # 百分考开放平台 Java SDK
 
+[![CI](https://github.com/baifenkao/baifenkao-open-sdk-java/actions/workflows/ci.yml/badge.svg)](https://github.com/baifenkao/baifenkao-open-sdk-java/actions/workflows/ci.yml)
+[![Java 8+](https://img.shields.io/badge/Java-8%2B-blue)](#maven-依赖)
+[![MIT License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
 这是[百分考](https://www.baifenkao.com)在线考试系统官方开放平台 Java SDK，面向企业 OA、HR 和 ERP 系统集成，支持应用鉴权、企业单点登录（SSO）以及组织架构中的部门和学员同步。
 
 ## 核心特性
@@ -76,6 +80,8 @@ baifenkao:
 ```
 
 两项凭证均有值时，Starter 自动注册可通过构造器注入的 `BaifenkaoOpenClient`，由 Spring 在容器关闭时调用 `close()`。设置 `enabled: false` 可关闭自动装配。应用也可以注册自己的 `BaifenkaoOpenClient` Bean 来接管配置和生命周期。示例中的其他配置均为默认值，其中 `max-rate-limit-retries` 大于零时启用 429 退避重试。
+
+两个 Starter 都优先使用应用注册的 `HttpTransport` 和 `AccessTokenProvider` Bean，缺少任一 Bean 时使用对应的默认实现。自定义 Bean 的生命周期由 Spring 管理。多节点应用可以通过自定义 `AccessTokenProvider` 共享 Token，例如将 Token 缓存在 Redis 中。纯 Java 应用可通过 `BaifenkaoOpenClient(config, transport, tokenProvider)` 注入，此时客户端负责关闭传入的 `transport`。
 
 ## 接口能力
 

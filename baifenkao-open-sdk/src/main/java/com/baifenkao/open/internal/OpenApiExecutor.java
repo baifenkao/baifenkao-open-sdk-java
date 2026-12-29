@@ -102,7 +102,7 @@ public final class OpenApiExecutor {
         try {
             return transport.execute(new HttpRequest(url, headers, json));
         } catch (IOException failure) {
-            throw new BaifenkaoTransportException("Open Platform HTTP I/O failure");
+            throw new BaifenkaoTransportException("Open Platform HTTP I/O failure", failure);
         }
     }
 

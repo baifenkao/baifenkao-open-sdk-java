@@ -8,6 +8,10 @@ public class BaifenkaoException extends RuntimeException {
         super(message);
     }
 
+    protected BaifenkaoException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
     @Override
     public String toString() {
         return getClass().getName();

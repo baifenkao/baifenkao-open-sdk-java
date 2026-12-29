@@ -30,11 +30,19 @@ public final class BaifenkaoOpenClient implements AutoCloseable {
 
     /** Creates a client that owns the supplied transport and closes it on shutdown. */
     public BaifenkaoOpenClient(BaifenkaoOpenConfig config, HttpTransport transport) {
+        this(config, transport, null);
+    }
+
+    /**
+     * Creates a client that owns the supplied transport and uses the supplied token provider for authenticated requests.
+     * A {@code null} token provider selects the default in-memory provider.
+     */
+    public BaifenkaoOpenClient(BaifenkaoOpenConfig config, HttpTransport transport, AccessTokenProvider tokenProvider) {
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
         OpenApiExecutor executor = new OpenApiExecutor(config, transport);
         this.auth = new AuthService(config, executor);
-        AccessTokenProvider tokens = new DefaultAccessTokenProvider(auth, config);
+        AccessTokenProvider tokens = tokenProvider == null ? new DefaultAccessTokenProvider(auth, config) : tokenProvider;
         this.sso = new SsoService(executor, tokens);
         this.departments = new DepartmentService(executor, tokens);
         this.users = new UserService(executor, tokens);

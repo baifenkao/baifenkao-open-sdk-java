@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 public final class OkHttpTransport implements HttpTransport {
     private static final Logger LOGGER = LoggerFactory.getLogger(OkHttpTransport.class);
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
-    private static final String USER_AGENT = "baifenkao-open-sdk-java";
+    private static final String USER_AGENT = userAgent();
 
     private final OkHttpClient client;
 
@@ -48,6 +48,12 @@ public final class OkHttpTransport implements HttpTransport {
             LOGGER.debug("Open Platform HTTP I/O failure after {} ms", elapsedMillis(startedAt));
             throw failure;
         }
+    }
+
+    private static String userAgent() {
+        String version = OkHttpTransport.class.getPackage().getImplementationVersion();
+        return "baifenkao-open-sdk-java/" + (version == null ? "dev" : version)
+                + " (Java/" + System.getProperty("java.version") + ')';
     }
 
     private static long elapsedMillis(long startNanos) {

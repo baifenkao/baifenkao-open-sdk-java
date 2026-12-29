@@ -29,6 +29,6 @@ public final class BaifenkaoApiException extends BaifenkaoException {
 
     @Override
     public String toString() {
-        return super.toString() + "{httpStatus=" + httpStatus + '}';
+        return super.toString() + "{httpStatus=" + httpStatus + ", code=" + code + ", traceId=" + traceId + '}';
     }
 }
