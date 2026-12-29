@@ -10,7 +10,7 @@ info:
     null 具有专门语义，见对应字段。响应中的可空字段会保留键名。分页按内部资源 ID 升序返回。
 externalDocs:
   description: 百分考开放平台文档
-  url: https://docs.baifenkao.com/open-platform/
+  url: https://docs.baifenkao.com/open-platform/overview.html
 servers:
   - url: https://api.baifenkao.com
 security:

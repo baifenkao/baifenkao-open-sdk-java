@@ -14,7 +14,7 @@ import java.util.Objects;
 
 /**
  * Entry point for the <a href="https://www.baifenkao.com">Baifenkao</a> Java SDK.
- * See the <a href="https://docs.baifenkao.com/open-platform/">Open Platform documentation</a>.
+ * See the <a href="https://docs.baifenkao.com/open-platform/overview.html">Open Platform documentation</a>.
  */
 public final class BaifenkaoOpenClient implements AutoCloseable {
     private final BaifenkaoOpenConfig config;

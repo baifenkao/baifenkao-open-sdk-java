@@ -121,6 +121,6 @@ HTTP 200 且响应 `code` 为 `OK` 表示请求成功。其他平台响应由 `B
 ## 官方链接
 
 - [百分考官网](https://www.baifenkao.com)
-- [开放平台文档](https://docs.baifenkao.com/open-platform/)
+- [开放平台文档](https://docs.baifenkao.com/open-platform/overview.html)
 - [百分考 MCP](https://github.com/baifenkao/baifenkao-mcp)
 - [联系支持](https://docs.baifenkao.com/support/contact.html)
