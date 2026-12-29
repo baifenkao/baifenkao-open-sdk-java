@@ -1,6 +1,7 @@
 # 百分考开放平台 Java SDK
 
 [![CI](https://github.com/baifenkao/baifenkao-open-sdk-java/actions/workflows/ci.yml/badge.svg)](https://github.com/baifenkao/baifenkao-open-sdk-java/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/com.baifenkao/baifenkao-open-sdk)](https://central.sonatype.com/artifact/com.baifenkao/baifenkao-open-sdk)
 [![Java 8+](https://img.shields.io/badge/Java-8%2B-blue)](#maven-依赖)
 [![MIT License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -16,7 +17,7 @@
 
 ## Maven 依赖
 
-按宿主环境任选一项。以下 `1.0.0` 为发布版本占位，接入时请替换为实际发布版本。源码联调可在仓库根目录运行 `mvn -B clean install`，然后使用 `1.0.0-SNAPSHOT`。
+按宿主环境任选一项（已发布至 Maven Central）。源码联调可在仓库根目录运行 `mvn -B clean install`。
 
 | 宿主环境 | Maven 坐标 | Java |
 | --- | --- | --- |
