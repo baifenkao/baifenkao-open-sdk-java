@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.1（2026-12-29）
+
+- 将 Javadoc、README 与 OpenAPI 中的开放平台文档链接更新为可访问的 `overview.html`。
+- 补充 `SECURITY.md` 与 `CONTRIBUTING.md`，CI 新增 JDK 8 运行时测试任务。
+- 统一 MIT 许可证版权声明主体为「上海呈景网络科技有限公司（百分考 Baifenkao）」。
+
 ## 1.0.0（2026-12-29）
 
 - 提供百分考开放平台 Java SDK，支持应用鉴权、企业单点登录、部门和学员同步，共 13 个 API。

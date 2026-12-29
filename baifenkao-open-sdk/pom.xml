@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.baifenkao</groupId>
         <artifactId>baifenkao-open-sdk-parent</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.0.1</version>
     </parent>
     <artifactId>baifenkao-open-sdk</artifactId>
     <name>Baifenkao Open Platform Java SDK</name>

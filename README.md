@@ -21,15 +21,15 @@
 
 | 宿主环境 | Maven 坐标 | Java |
 | --- | --- | --- |
-| 纯 Java | `com.baifenkao:baifenkao-open-sdk:1.0.0` | 8+ |
-| Spring Boot 2.7.x | `com.baifenkao:baifenkao-open-spring-boot2-starter:1.0.0` | 8+ |
-| Spring Boot 3.x / 4.x | `com.baifenkao:baifenkao-open-spring-boot-starter:1.0.0` | 17+ |
+| 纯 Java | `com.baifenkao:baifenkao-open-sdk:1.0.1` | 8+ |
+| Spring Boot 2.7.x | `com.baifenkao:baifenkao-open-spring-boot2-starter:1.0.1` | 8+ |
+| Spring Boot 3.x / 4.x | `com.baifenkao:baifenkao-open-spring-boot-starter:1.0.1` | 17+ |
 
 ```xml
 <dependency>
     <groupId>com.baifenkao</groupId>
     <artifactId>baifenkao-open-sdk</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
