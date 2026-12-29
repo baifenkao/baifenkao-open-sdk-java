@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.baifenkao</groupId>
         <artifactId>baifenkao-open-sdk-parent</artifactId>
-        <version>1.0.1</version>
+        <version>1.0.2-SNAPSHOT</version>
     </parent>
     <artifactId>baifenkao-open-spring-boot-starter</artifactId>
     <name>Baifenkao Open Platform Spring Boot 3 and 4 Starter</name>
